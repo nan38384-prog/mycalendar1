@@ -3,37 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تقويمي الشامل</title>
+    <title>تقويمي الأخضر</title>
     <style>
-        :root { --main-bg: #e8f5e9; --dark-green: #2d5a27; --bright-green: #4caf50; }
-        body { font-family: sans-serif; background-color: var(--main-bg); color: var(--dark-green); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        .header { background: white; width: 100%; max-width: 400px; padding: 20px; border-radius: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-bottom: 5px solid var(--bright-green); margin-bottom: 20px; }
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; background: white; padding: 15px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-        .day-name { font-weight: bold; font-size: 0.8rem; text-align: center; padding-bottom: 10px; color: #666; }
-        .day-num { background: #f9f9f9; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; font-size: 0.9rem; border: 1px solid #eee; }
-        .today { background: var(--bright-green) !important; color: white !important; font-weight: bold; }
-        .month-title { font-size: 1.4rem; font-weight: bold; margin: 10px 0; }
+        body { font-family: sans-serif; background-color: #e8f5e9; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .card { background: white; width: 100%; max-width: 350px; padding: 20px; border-radius: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 8px solid #4caf50; }
+        .h-date { font-size: 1.6rem; color: #1b5e20; font-weight: bold; margin: 10px 0; }
+        .g-date { font-size: 0.9rem; color: #666; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; }
+        th { background: #4caf50; color: white; padding: 10px; border-radius: 5px; }
+        td { text-align: center; padding: 12px 5px; border: 1px solid #f0f0f0; }
+        .today { background: #4caf50; color: white; font-weight: bold; border-radius: 50%; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div id="current-h-date" style="font-size: 1.1rem; opacity: 0.8;">تحميل...</div>
-        <div class="month-title" id="month-name">--</div>
+    <div class="card">
+        <div class="h-date" id="h-display">جاري الحساب...</div>
+        <div class="g-date" id="g-display"></div>
+        <table>
+            <thead><tr><th>ح</th><th>ن</th><th>ث</th><th>ر</th><th>خ</th><th>ج</th><th>س</th></tr></thead>
+            <tbody id="cal-body"></tbody>
+        </table>
     </div>
-
-    <div class="calendar-grid" id="calendar">
-        </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/moment-hijri@2.1.2/moment-hijri.min.js"></script>
     <script>
-        function renderCalendar() {
-            if (typeof moment === 'undefined') {
-                setTimeout(renderCalendar, 500); // انتظر حتى يتم تحميل المكتبة
-                return;
-            }
-            const m = moment();
-            document.getElementById('current-h-date').innerText = "اليوم: " + m.format('iD iMMMM iYYYY');
-            document.getElementById('month-name').innerText = m.format('iMMMM iYYYY');
+        const date = new Date();
+        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('g-display').innerText = "الميلادي: " + date.toLocaleDateString('ar-SA', options);
+        // حساب التاريخ الهجري من نظام الجوال مباشرة
+        const hDate = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-uma', {day:'numeric', month:'long', year:'numeric'}).format(date);
+        document.getElementById('h-display').innerText = hDate;
+
+        const start = new Date(date.getFullYear(), date.getMonth(), 1);
+        const end = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+        let html = '<tr>';
+        for (let i = 0; i < start.getDay(); i++) html += '<td></td>';
+        for (let d = 1; d <= end.getDate(); d++) {
+            if ((start.getDay() + d - 1) % 7 === 0 && d > 1) html += '</tr><tr>';
+            html += `<td class="${d === date.getDate() ? 'today' : ''}">${d}</td>`;
+        }
+        document.getElementById('cal-body').innerHTML = html + '</tr>';
+    </script>
+</body>
+</html>
 
             const startOfMonth = moment().startOf('iMonth');
             const endOfMonth = moment().endOf('iMonth');
