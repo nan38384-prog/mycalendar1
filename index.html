@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقويمي الشامل</title>
+    <style>
+        :root { --main-bg: #e8f5e9; --dark-green: #2d5a27; --bright-green: #4caf50; }
+        body { font-family: sans-serif; background-color: var(--main-bg); color: var(--dark-green); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .header { background: white; width: 100%; max-width: 400px; padding: 20px; border-radius: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-bottom: 5px solid var(--bright-green); margin-bottom: 20px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; background: white; padding: 15px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        .day-name { font-weight: bold; font-size: 0.8rem; text-align: center; padding-bottom: 10px; color: #666; }
+        .day-num { background: #f9f9f9; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; font-size: 0.9rem; border: 1px solid #eee; }
+        .today { background: var(--bright-green) !important; color: white !important; font-weight: bold; }
+        .month-title { font-size: 1.4rem; font-weight: bold; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div id="current-h-date" style="font-size: 1.1rem; opacity: 0.8;">تحميل...</div>
+        <div class="month-title" id="month-name">--</div>
+    </div>
+
+    <div class="calendar-grid" id="calendar">
+        </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/moment-hijri@2.1.2/moment-hijri.min.js"></script>
+    <script>
+        function renderCalendar() {
+            if (typeof moment === 'undefined') {
+                setTimeout(renderCalendar, 500); // انتظر حتى يتم تحميل المكتبة
+                return;
+            }
+            const m = moment();
+            document.getElementById('current-h-date').innerText = "اليوم: " + m.format('iD iMMMM iYYYY');
+            document.getElementById('month-name').innerText = m.format('iMMMM iYYYY');
+
+            const startOfMonth = moment().startOf('iMonth');
+            const endOfMonth = moment().endOf('iMonth');
+            const cal = document.getElementById('calendar');
+            
+            // أسماء الأيام
+            ['ح','ن','ث','ر','خ','ج','س'].forEach(d => {
+                cal.innerHTML += `<div class="day-name">${d}</div>`;
+            });
+
+            // إضافة فراغات لبداية الشهر
+            for(let i=0; i<startOfMonth.day(); i++) {
+                cal.innerHTML += `<div></div>`;
+            }
+
+            // إضافة أيام الشهر
+            for(let d=1; d<=endOfMonth.iDate(); d++) {
+                let isToday = (d === moment().iDate()) ? 'today' : '';
+                cal.innerHTML += `<div class="day-num ${isToday}">${d}</div>`;
+            }
+        }
+        window.onload = renderCalendar;
+    </script>
+</body>
+</html>
